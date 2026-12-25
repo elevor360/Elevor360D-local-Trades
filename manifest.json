@@ -1,6 +1,6 @@
 {
-  "name": "Elevore360D Local Deals",
-  "short_name": "Local Deals",
+  "name": "Elevore360D Local Traders",
+  "short_name": "Local Traders",
   "description": "Local business discounts and offers.",
   "id": "./",
   "start_url": "./",

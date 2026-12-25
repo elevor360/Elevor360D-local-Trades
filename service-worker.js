@@ -1,4 +1,4 @@
-const CACHE='elevore360d-local-deals-customer-v2-8-equal-ads';
+const CACHE='elevor360d-local-traders-v1-'+encodeURIComponent(self.registration.scope);
 const CORE=['./','index.html','style.css','app.js','manifest.json','elevore360d-logo.jpg','icon-192.png','icon-512.png','share-qr.png','install.js'];
 
 self.addEventListener('install', event => {
@@ -9,7 +9,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key.startsWith('elevore360d-local-deals-customer-')).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key.startsWith('elevor360d-local-traders-') && key.endsWith(encodeURIComponent(self.registration.scope))).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -31,14 +31,14 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.open(CACHE).then(cache => cache.match(event.request)))
     );
     return;
   }
 
   // App shell: cache first, network fallback.
   event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    caches.open(CACHE).then(cache => cache.match(event.request)).then(cached => cached || fetch(event.request).then(response => {
       if (response && response.ok) {
         const copy = response.clone();
         caches.open(CACHE).then(cache => cache.put(event.request, copy));

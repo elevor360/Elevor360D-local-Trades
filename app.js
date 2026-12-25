@@ -37,14 +37,14 @@ function filter(){
 function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safeUrl(v){try{const u=new URL(String(v),location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function safeMedia(v){const f=String(v||'').trim();return /^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(jpg|jpeg|png|webp|mp4|webm)$/i.test(f)?f:''}
-function renderShop(){const d=document.getElementById('shopDetails');if(!d)return;const s=shopSettings;if(!s||!Object.values(s).some(Boolean)){d.hidden=true;return}d.hidden=false;const logo=safeMedia(s.logo);d.innerHTML=(logo?`<img src="${logo}" alt="Business logo" onerror="this.hidden=true">`:'')+`<div><strong>${safeText(s.name||'Local Deals')}</strong><p>${safeText(s.address||'')}</p><p>${s.phone?`<a href="tel:${safeText(String(s.phone).replace(/[^+\d]/g,''))}">${safeText(s.phone)}</a>`:''}${s.email?` &nbsp; <a href="mailto:${safeText(s.email)}">${safeText(s.email)}</a>`:''}</p></div>`}
+function renderShop(){const d=document.getElementById('shopDetails');if(!d)return;const s=shopSettings;if(!s||!Object.values(s).some(Boolean)){d.hidden=true;return}d.hidden=false;const logo=safeMedia(s.logo);d.innerHTML=(logo?`<img src="${logo}" alt="Business logo" onerror="this.hidden=true">`:'')+`<div><strong>${safeText(s.name||'Local Traders')}</strong><p>${safeText(s.address||'')}</p><p>${s.phone?`<a href="tel:${safeText(String(s.phone).replace(/[^+\d]/g,''))}">${safeText(s.phone)}</a>`:''}${s.email?` &nbsp; <a href="mailto:${safeText(s.email)}">${safeText(s.email)}</a>`:''}</p></div>`}
 function renderListing(bs){const ads=Array.isArray(advertSettings?.adverts)?advertSettings.adverts:[];let result='';bs.forEach((b,i)=>{result+=card(b);if(i===bs.length-1)return;const a=ads.find(x=>Number(x.position)===i+1&&x.enabled===true);if(!a)return;const filename=safeMedia(a.filename);if(!filename)return;const isVideo=/\.(mp4|webm)$/i.test(filename);const media=isVideo?`<video controls preload="metadata" playsinline src="${filename}"></video>`:`<img loading="lazy" src="${filename}" alt="${safeText(a.title||'Advertisement')}">`;const link=safeUrl(a.link);result+=`<aside class="listing-ad"><span class="ad-label">Advertisement</span>${a.title?`<h3>${safeText(a.title)}</h3>`:''}${link?`<a href="${safeText(link)}" target="_blank" rel="noopener noreferrer">${media}</a>`:media}${a.description?`<p>${safeText(a.description)}</p>`:''}${link?`<a class="ad-link" href="${safeText(link)}" target="_blank" rel="noopener noreferrer">Visit advertiser</a>`:''}</aside>`});$('#grid').innerHTML=result;$$('#grid .deal-card').forEach(c=>c.onclick=()=>openBusiness(+c.dataset.id))}
 
 $('#search').addEventListener('input',filter);
 function openBusiness(id){
  const b=active().find(x=>x.id===id); if(!b)return;
  $('#directory').hidden=true; $('#detail').hidden=false;
- $('#detail').innerHTML=`<button class="back" onclick="back()">← Back to deals</button>
+ $('#detail').innerHTML=`<button class="back" onclick="back()">← Back to traders</button>
  <div class="detailHero"><img src="${img(b)}" alt="${b.name}"></div>
  <div class="detailBody"><span class="category">${b.category||''}</span><h2>${b.name}</h2>
  ${discountMarkup(b,'bigDiscount')}<p class="lead">${b.description||''}</p>
@@ -62,11 +62,11 @@ function openBusiness(id){
 function back(){ $('#detail').hidden=true;$('#directory').hidden=false;scrollTo(0,0)}
 function showOffer(id){
  const b=active().find(x=>x.id===id);
- $('#offerModal').innerHTML=`<div class="offerBox"><img src="elevore360d-logo.jpg"><div class="valid">LIVE LOCAL DEAL</div><h2>${b.name}</h2>${discountMarkup(b,'offerPct')}<p>${b.offer||''}</p><strong>SHOW THIS SCREEN BEFORE PAYMENT</strong><small>${b.terms||''}${b.expires?' • Valid until '+b.expires:''}</small><button onclick="closeOffer()">Close</button></div>`;
+ $('#offerModal').innerHTML=`<div class="offerBox"><img src="elevore360d-logo.jpg"><div class="valid">LIVE LOCAL OFFER</div><h2>${b.name}</h2>${discountMarkup(b,'offerPct')}<p>${b.offer||''}</p><strong>SHOW THIS SCREEN BEFORE PAYMENT</strong><small>${b.terms||''}${b.expires?' • Valid until '+b.expires:''}</small><button onclick="closeOffer()">Close</button></div>`;
  $('#offerModal').classList.add('open');
 }
 function closeOffer(){$('#offerModal').classList.remove('open')}
-async function shareDeal(id){const b=active().find(x=>x.id===id),t=`${b.name}: ${hasDiscount(b)?b.discount+'% off — ':''}${b.offer||'Discover local offers'} with Elevore360D Local Deals`;if(navigator.share){try{await navigator.share({title:b.name,text:t,url:location.href})}catch(e){}}else{navigator.clipboard?.writeText(t+' '+location.href);alert('Deal copied to clipboard.');}}
+async function shareDeal(id){const b=active().find(x=>x.id===id),t=`${b.name}: ${hasDiscount(b)?b.discount+'% off — ':''}${b.offer||'Discover local offers'} with Elevore360D Local Traders`;if(navigator.share){try{await navigator.share({title:b.name,text:t,url:location.href})}catch(e){}}else{navigator.clipboard?.writeText(t+' '+location.href);alert('Offer copied to clipboard.');}}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
 load();
 document.addEventListener('DOMContentLoaded',()=>{const m=document.getElementById('shareAppModal'),o=document.getElementById('shareAppBtn'),c=document.getElementById('closeShareApp'),b=document.getElementById('backToDeals');const hide=()=>{if(m)m.hidden=true};if(o)o.addEventListener('click',()=>{if(m)m.hidden=false});if(c)c.addEventListener('click',hide);if(b)b.addEventListener('click',hide);if(m)m.addEventListener('click',e=>{if(e.target===m)hide()})});
